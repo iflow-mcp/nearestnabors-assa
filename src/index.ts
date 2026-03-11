@@ -12,35 +12,19 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { createServer } from "./server.js";
 
 async function main() {
-  // Check for required API key
+  // Check for API key - if not present, use mock mode for testing
   if (!process.env.ARCADE_API_KEY) {
     console.error("");
     console.error("=".repeat(60));
-    console.error("  ERROR: ARCADE_API_KEY is required");
+    console.error("  WARNING: ARCADE_API_KEY not set");
     console.error("=".repeat(60));
     console.error("");
-    console.error("Set your Arcade API key in one of these places:");
-    console.error("");
-    console.error(
-      "  Option 1: In your Goose config (~/.config/goose/config.yaml):"
-    );
-    console.error("");
-    console.error("    extensions:");
-    console.error("      assa:");
-    console.error("        type: stdio");
-    console.error("        command: node");
-    console.error('        args: ["/path/to/assa-mcp/dist/index.js"]');
-    console.error("        env:");
-    console.error('          ARCADE_API_KEY: "your_key_here"');
-    console.error("");
-    console.error("  Option 2: Export in your shell before running:");
-    console.error("");
-    console.error('    export ARCADE_API_KEY="your_key_here"');
-    console.error("");
+    console.error("Running in MOCK mode for testing purposes.");
+    console.error("Set ARCADE_API_KEY environment variable for full functionality.");
     console.error("  Get your API key at: https://arcade.dev");
     console.error("=".repeat(60));
     console.error("");
-    process.exit(1);
+    // Don't exit - continue with mock mode
   }
 
   const server = createServer();
@@ -49,7 +33,8 @@ async function main() {
   // Connect to stdio transport (for Goose)
   await server.connect(transport);
 
-  console.error("ASSA MCP Server running on stdio");
+  const mode = process.env.ARCADE_API_KEY ? "production" : "mock";
+  console.error(`ASSA MCP Server running on stdio (${mode} mode)`);
 }
 
 main().catch((error) => {
